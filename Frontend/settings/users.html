@@ -1,314 +1,582 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
 
     <title>User Management | CreditGuard</title>
 
     <link rel="stylesheet" href="../shared/css/style.css">
-    <link rel="stylesheet" href="../shared/css/layout.css">
-    <link rel="stylesheet" href="../shared/css/components.css">
-    <link rel="stylesheet" href="settings.css">
+
+    <style>
+        :root {
+            --navy: #0b1220;
+            --blue: #2563eb;
+            --text: #172b4d;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --background: #f4f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            width: 245px;
+            min-height: 100vh;
+            padding: 27px 17px 20px;
+            background: var(--navy);
+            color: #fff;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar .logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 12px;
+            margin-bottom: 42px;
+            color: #fff;
+            font-size: 23px;
+            font-weight: 750;
+            letter-spacing: -0.7px;
+        }
+
+        .sidebar .logo::before {
+            content: "🛡";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            font-size: 19px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-nav a,
+        .sidebar-bottom a {
+            display: flex;
+            align-items: center;
+            min-height: 43px;
+            padding: 0 13px;
+            border-radius: 8px;
+            color: #9aabc2;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-bottom a:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(37, 99, 235, 0.19);
+            color: #7db4ff;
+            font-weight: 650;
+            box-shadow: inset 3px 0 #3b82f6;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .sidebar-bottom a {
+            color: #fca5a5;
+        }
+
+        /* Main area */
+
+        .main-content {
+            width: calc(100% - 245px);
+            min-height: 100vh;
+            margin-left: 245px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            min-height: 95px;
+            padding: 20px 38px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar h1 {
+            margin: 0 0 6px;
+            color: #14233b;
+            font-size: 23px;
+            font-weight: 750;
+            letter-spacing: -0.6px;
+        }
+
+        .topbar p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .user-profile::before {
+            content: "CG";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .user-details small {
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            border: none;
+            background: transparent;
+            color: #172b4d;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        /* Content */
+
+        .content {
+            max-width: 1200px;
+            padding: 32px 38px 45px;
+            margin: 0 auto;
+        }
+
+        .users-page {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .page-heading {
+            margin-bottom: 3px;
+        }
+
+        .page-heading h2 {
+            margin: 0 0 8px;
+            color: #172b4d;
+            font-size: 19px;
+            font-weight: 750;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* Users card */
+
+        .users-card {
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: #fff;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+        }
+
+        .users-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .users-card-header h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 16px;
+            font-weight: 750;
+        }
+
+        .users-card-header p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        /* Status message */
+
+        #usersMessage {
+            padding: 13px 15px;
+            margin: 0;
+            border: 1px solid #bfdbfe;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* Table */
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .users-card table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        .users-card th {
+            padding: 14px 16px;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .users-card td {
+            padding: 15px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            font-size: 13px;
+        }
+
+        .users-card tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Footer */
+
+        .page-footer {
+            padding: 10px 0;
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 1050px) {
+            .sidebar {
+                width: 215px;
+            }
+
+            .main-content {
+                width: calc(100% - 215px);
+                margin-left: 215px;
+            }
+
+            .content {
+                padding-right: 25px;
+                padding-left: 25px;
+            }
+
+            .topbar {
+                padding-right: 25px;
+                padding-left: 25px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .dashboard-container {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -260px;
+                width: 245px;
+                min-height: 100vh;
+                padding: 27px 17px 20px;
+                transition: left 0.25s ease;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .sidebar .logo {
+                margin-bottom: 42px;
+            }
+
+            .sidebar-nav {
+                flex-direction: column;
+                overflow: visible;
+            }
+
+            .sidebar-nav a {
+                flex: initial;
+                min-height: 43px;
+                font-size: 13px;
+            }
+
+            .sidebar-bottom {
+                display: block;
+            }
+
+            .main-content {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .topbar {
+                min-height: 80px;
+                padding: 17px 20px;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .topbar {
+                gap: 10px;
+            }
+
+            .topbar p {
+                max-width: 220px;
+                line-height: 1.5;
+            }
+
+            .user-profile {
+                padding: 6px;
+            }
+
+            .user-details {
+                display: none;
+            }
+
+            .users-card {
+                padding: 18px;
+            }
+
+            .page-heading h2 {
+                font-size: 18px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="app-container">
+    <div class="dashboard-container">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="creditGuardSidebar">
 
-        <div class="sidebar-brand">
-            <h2>CreditGuard</h2>
-            <span>Fraud Detection System</span>
-        </div>
-
-        <nav class="sidebar-nav">
-            <a href="../dashboard/dashboard.html">Dashboard</a>
-            <a href="../transactions/transactions.html">Transactions</a>
-            <a href="../predictions/prediction.html">Fraud Prediction</a>
-            <a href="../batch-analysis/batch-analysis.html">Batch Analysis</a>
-            <a href="../investigations/investigations.html">Investigations</a>
-            <a href="../model-analytics/model-analytics.html">Model Analytics</a>
-            <a href="../reports/reports.html">Reports</a>
-
-            <div class="sidebar-section">Administration</div>
-
-            <a href="settings.html">Settings</a>
-            <a href="users.html" class="active">Users</a>
-            <a href="roles.html">Roles & Permissions</a>
-            <a href="audit-logs.html">Audit Logs</a>
-            <a href="risk-configurations.html">Risk Configuration</a>
-        </nav>
-
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-
-        <!-- Topbar -->
-        <header class="topbar">
-            <div>
-                <h2>User Management</h2>
-                <p>Manage CreditGuard system users and their access</p>
+            <div class="logo">
+                CreditGuard
             </div>
-        </header>
 
-        <div class="settings-container">
+            <nav class="sidebar-nav">
 
-            <!-- Page Header -->
-            <div class="page-header">
-                <div>
-                    <h1>Users</h1>
-                    <p>Create, manage and control user accounts.</p>
-                </div>
+                <a href="../dashboard/dashboard.html">Dashboard</a>
 
-                <button type="button"
-                        class="btn btn-primary"
-                        id="addUserButton">
-                    + Add New User
+                <a href="../transactions/transactions.html">Transactions</a>
+
+                <a href="../predictions/prediction.html">Fraud Prediction</a>
+
+                <a href="../batch-analysis/batch-analysis.html">Batch Analysis</a>
+
+                <a href="../investigations/investigations.html">Investigations</a>
+
+                <a href="../model-analytics/model-analytics.html">Model Analytics</a>
+
+                <a href="../reports/reports.html">Reports</a>
+
+                <a href="settings.html" data-role="ADMIN">Settings</a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a
+                    href="../auth/login.html"
+                    id="logoutButton"
+                    class="logout-btn"
+                    data-logout>
+                    Logout
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Navbar -->
+            <header class="topbar">
+
+                <button
+                    type="button"
+                    class="sidebar-toggle"
+                    id="sidebarToggle"
+                    aria-label="Open navigation"
+                    aria-controls="creditGuardSidebar"
+                    aria-expanded="false">
+                    ☰
                 </button>
-            </div>
 
-            <div id="usersMessage"
-                 class="message"
-                 role="status"
-                 aria-live="polite"></div>
-
-            <!-- Statistics -->
-            <section class="stats-grid">
-
-                <div class="stat-card">
-                    <p>Total Users</p>
-                    <h3 id="totalUsers">0</h3>
+                <div>
+                    <h1>User Management</h1>
+                    <p>Manage registered CreditGuard users.</p>
                 </div>
 
-                <div class="stat-card">
-                    <p>Active Users</p>
-                    <h3 id="activeUsers">0</h3>
-                </div>
+                <div class="user-profile">
 
-                <div class="stat-card">
-                    <p>Inactive Users</p>
-                    <h3 id="inactiveUsers">0</h3>
-                </div>
-
-                <div class="stat-card">
-                    <p>Administrators</p>
-                    <h3 id="adminUsers">0</h3>
-                </div>
-
-            </section>
-
-            <!-- Add / Edit User Form -->
-            <section class="settings-card" id="userFormSection">
-
-                <h3 class="section-title" id="userFormTitle">
-                    Add New User
-                </h3>
-
-                <form id="userForm">
-
-                    <input type="hidden" id="userId">
-
-                    <div class="form-grid">
-
-                        <div class="form-group">
-                            <label for="fullName">Full Name *</label>
-                            <input type="text"
-                                   id="fullName"
-                                   name="fullName"
-                                   placeholder="Enter full name"
-                                   required
-                                   maxlength="100">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="email">Email Address *</label>
-                            <input type="email"
-                                   id="email"
-                                   name="email"
-                                   placeholder="Enter email address"
-                                   required
-                                   maxlength="150">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="phone">Phone Number</label>
-                            <input type="tel"
-                                   id="phone"
-                                   name="phone"
-                                   placeholder="Enter phone number"
-                                   maxlength="20">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="userRole">Assign Role *</label>
-                            <select id="userRole"
-                                    name="userRole"
-                                    required>
-                                <option value="">Select Role</option>
-                                <option value="ADMIN">Administrator</option>
-                                <option value="FRAUD_ANALYST">Fraud Analyst</option>
-                                <option value="INVESTIGATOR">Investigator</option>
-                                <option value="MANAGER">Manager</option>
-                                <option value="VIEWER">Viewer</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="userStatus">Account Status</label>
-                            <select id="userStatus"
-                                    name="userStatus">
-                                <option value="ACTIVE">Active</option>
-                                <option value="INACTIVE">Inactive</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group" id="passwordGroup">
-                            <label for="password">Initial Password *</label>
-                            <input type="password"
-                                   id="password"
-                                   name="password"
-                                   placeholder="Enter initial password"
-                                   minlength="8"
-                                   autocomplete="new-password">
-                            <small>
-                                Password is required when creating a new user.
-                            </small>
-                        </div>
-
+                    <div class="user-details">
+                        <span data-user-name>CreditGuard User</span>
+                        <small data-user-role>User</small>
                     </div>
 
-                    <div class="form-actions">
-
-                        <button type="button"
-                                class="btn btn-secondary"
-                                id="cancelUserButton">
-                            Cancel
-                        </button>
-
-                        <button type="submit"
-                                class="btn btn-primary"
-                                id="saveUserButton">
-                            Save User
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </section>
-
-            <!-- User List -->
-            <section class="table-card">
-
-                <h3 class="section-title">All Users</h3>
-
-                <!-- Search and Filters -->
-                <div class="filter-container">
-
-                    <input type="search"
-                           id="userSearch"
-                           placeholder="Search by name or email"
-                           aria-label="Search users">
-
-                    <select id="roleFilter" aria-label="Filter by role">
-                        <option value="">All Roles</option>
-                        <option value="ADMIN">Administrator</option>
-                        <option value="FRAUD_ANALYST">Fraud Analyst</option>
-                        <option value="INVESTIGATOR">Investigator</option>
-                        <option value="MANAGER">Manager</option>
-                        <option value="VIEWER">Viewer</option>
-                    </select>
-
-                    <select id="statusFilter" aria-label="Filter by status">
-                        <option value="">All Status</option>
-                        <option value="ACTIVE">Active</option>
-                        <option value="INACTIVE">Inactive</option>
-                    </select>
-
-                    <button type="button"
-                            class="btn btn-secondary"
-                            id="refreshUsersButton">
-                        Refresh
-                    </button>
-
                 </div>
+
+            </header>
+
+            <!-- Page Content -->
+            <section class="content users-page">
+
+                <div class="page-heading">
+                    <h2>Registered User Management</h2>
+                    <p>
+                        View registered users and manage their account status.
+                    </p>
+                </div>
+
+                <!-- Status Message -->
+                <p id="usersMessage" role="status" aria-live="polite">
+                    Loading users...
+                </p>
 
                 <!-- Users Table -->
-                <div class="table-wrapper">
+                <section class="users-card">
 
-                    <table class="users-table">
-
-                        <thead>
-                            <tr>
-                                <th>User ID</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Status</th>
-                                <th>Created Date</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="usersTableBody">
-                            <tr>
-                                <td colspan="7">
-                                    No user data loaded. Connect the backend
-                                    to display existing users.
-                                </td>
-                            </tr>
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-                <!-- Pagination -->
-                <div class="pagination">
-
-                    <span class="pagination-info" id="usersPaginationInfo">
-                        Showing 0 users
-                    </span>
-
-                    <div>
-                        <button type="button"
-                                id="previousUsersPage"
-                                disabled>
-                            Previous
-                        </button>
-
-                        <button type="button"
-                                id="nextUsersPage"
-                                disabled>
-                            Next
-                        </button>
+                    <div class="users-card-header">
+                        <div>
+                            <h2>Registered Users</h2>
+                            <p>Review user details, roles and account status.</p>
+                        </div>
                     </div>
 
-                </div>
+                    <div class="table-responsive">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <footer class="page-footer">
+                    <p>© 2026 CreditGuard | Fraud Detection System</p>
+                </footer>
 
             </section>
 
-            <!-- Footer -->
-            <footer class="page-footer">
-                <p>© 2026 CreditGuard | Fraud Detection System</p>
-            </footer>
+        </main>
 
-        </div>
+    </div>
 
-    </main>
-
-</div>
-
-<script src="../shared/js/api.js"></script>
-<script src="../shared/js/session.js"></script>
-<script src="../shared/js/navigation.js"></script>
-<script src="users.js"></script>
+    <!-- Scripts -->
+    <script src="../shared/js/api.js"></script>
+    <script src="../shared/js/session.js"></script>
+    <script src="../app.js"></script>
+    <script src="../shared/js/navigation.js"></script>
+    <script src="users.js"></script>
 
 </body>
 </html>
-

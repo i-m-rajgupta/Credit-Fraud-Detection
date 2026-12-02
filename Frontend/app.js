@@ -9,10 +9,11 @@
 
     const CreditGuardApp = {
         init() {
-            this.initLogout();
-            this.initGlobalEvents();
-            this.initActiveNavigation();
-        },
+    this.initLogout();
+    this.initGlobalEvents();
+    this.initAuthenticationGuard();
+    this.initActiveNavigation();
+},
 
         // Logout button handling
         initLogout() {
@@ -36,7 +37,7 @@
         // Global application events
         initGlobalEvents() {
             // Session expired / unauthorized response
-            document.addEventListener(
+            window.addEventListener(
                 "creditguard:unauthorized",
                 () => {
                     if (window.CreditGuardSession) {
@@ -63,6 +64,65 @@
                 );
             });
         },
+
+        // Verify backend authentication when a protected page loads
+
+
+async initAuthenticationGuard() {
+
+    const currentPath = window.location.pathname.toLowerCase();
+
+    // Public pages do not require authentication.
+    const publicPages = [
+        "/",
+        "/index.html",
+        "/auth/login.html",
+        "/auth/register.html",
+        "/auth/forget.html"
+    ];
+
+    const isPublicPage = publicPages.includes(currentPath);
+
+    if (isPublicPage) {
+        return;
+    }
+
+    // All remaining pages require authentication.
+    if (!window.CreditGuardSession) {
+        window.location.replace("/auth/login.html");
+        return;
+    }
+
+    try {
+        const authenticated =
+            await window.CreditGuardSession.checkAuthentication();
+
+        if (!authenticated) {
+            window.CreditGuardSession.clearLocalSession();
+            window.location.replace("/auth/login.html");
+            return;
+        }
+
+        // Admin-only pages.
+        const isAdminPage =
+            /\/settings\/(settings|users)\.html$/i.test(currentPath);
+
+        if (
+            isAdminPage &&
+            !window.CreditGuardSession.hasRole("ADMIN")
+        ) {
+            window.location.replace("/dashboard/dashboard.html");
+        }
+
+    } catch (error) {
+        console.error(
+            "Unable to verify authentication:",
+            error
+        );
+    }
+},
+
+
 
         // Highlight current page in sidebar
         initActiveNavigation() {
